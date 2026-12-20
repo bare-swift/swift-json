@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-20
 
 ### Security
 - `JSON.parse` limits nesting to `JSON.defaultMaxDepth` (128) levels of arrays and objects, the same default as `serde_json`. Before, the parser recursed once per level with no limit, so input such as 200,000 `[` crashed the process with a stack overflow. Deeper input now throws `JSONError.nestingTooDeep(line:)`.
