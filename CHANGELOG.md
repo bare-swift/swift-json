@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+- `JSON.parse` limits nesting to `JSON.defaultMaxDepth` (128) levels of arrays and objects, the same default as `serde_json`. Before, the parser recursed once per level with no limit, so input such as 200,000 `[` crashed the process with a stack overflow. Deeper input now throws `JSONError.nestingTooDeep(line:)`.
+
+### Added
+- `JSON.parse(_:maxDepth:)` for a different limit, and `JSON.defaultMaxDepth`.
+- `JSONError.nestingTooDeep(line:)`. **Source-breaking** for an exhaustive `switch` over `JSONError`: add the case or a `default:`. No package in the bare-swift index switches over `JSONError`.
+
 ### Changed
 - Minimum toolchain raised to Swift 6.4 (`swift-tools-version: 6.4`), per [RFC-0044](https://github.com/bare-swift/bare-swift/blob/main/rfcs/0044-swift-6.4-toolchain-floor.md). CI now builds and tests on Swift 6.4 on macOS and Linux. No source or API changes.
 

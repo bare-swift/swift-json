@@ -56,11 +56,13 @@ let compact = JSON.serialize(value)
   - Full `\uXXXX` escape support including surrogate-pair detection.
   - Strings reject unescaped control characters per the spec.
   - Trailing commas, unquoted keys, and comments rejected (no JSON5 leniency).
+  - Nesting limited to 128 levels of arrays and objects by default (`JSON.parse(_:maxDepth:)` to change it), so hostile input throws instead of overflowing the stack.
 - `JSON.serialize(_:) -> String` — compact RFC 8259 output:
   - Insertion order preserved (deliberately non-canonical).
   - Standard escapes for `"`, `\`, `\b`, `\f`, `\n`, `\r`, `\t`; other control chars as `\u00XX`.
   - `NaN` / `Infinity` emit as `null` (RFC 8259 disallows them; pragmatic fallback).
 - `JSONError` typed-throws enum with line/column metadata.
+- `JSON.parse(_:maxDepth:)` and `JSON.defaultMaxDepth`.
 
 Out of scope for v0.1:
 
