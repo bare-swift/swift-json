@@ -18,8 +18,8 @@
 /// in `Int64` go to ``JSONValue/integer(_:)``; everything else goes to
 /// ``JSONValue/double(_:)``.
 enum Parser {
-    static func parse(_ input: String) throws(JSONError) -> JSONValue {
-        var ctx = ParserContext(input: input)
+    static func parse(_ input: String, maxDepth: Int) throws(JSONError) -> JSONValue {
+        var ctx = ParserContext(input: input, maxDepth: maxDepth)
         ctx.skipWhitespace()
         let value = try ctx.parseValue()
         ctx.skipWhitespace()
@@ -35,9 +35,20 @@ struct ParserContext {
     var cursor: Int = 0
     var line: Int = 1
     var column: Int = 1
+    /// Arrays and objects currently open. The parser recurses once per level,
+    /// so this is bounded by `maxDepth` to keep hostile input from exhausting
+    /// the stack.
+    var depth: Int = 0
+    let maxDepth: Int
 
-    init(input: String) {
+    init(input: String, maxDepth: Int) {
         self.scalars = Array(input.unicodeScalars)
+        self.maxDepth = maxDepth
+    }
+
+    mutating func enterContainer() throws(JSONError) {
+        depth += 1
+        if depth > maxDepth { throw .nestingTooDeep(line: line) }
     }
 
     var atEnd: Bool { cursor >= scalars.count }
@@ -279,6 +290,8 @@ struct ParserContext {
 
     mutating func parseObject() throws(JSONError) -> JSONValue {
         try expect("{")
+        try enterContainer()
+        defer { depth -= 1 }
         skipWhitespace()
         var members: [JSONValue.Member] = []
         if peek() == "}" {
@@ -309,6 +322,8 @@ struct ParserContext {
 
     mutating func parseArray() throws(JSONError) -> JSONValue {
         try expect("[")
+        try enterContainer()
+        defer { depth -= 1 }
         skipWhitespace()
         var items: [JSONValue] = []
         if peek() == "]" {
